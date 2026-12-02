@@ -39,7 +39,7 @@ Next.js 16.4.6, React 19.3.1, TypeScript 6.0.3, Tailwind CSS 4.3.5, Three.js 0.1
 | `npm run build`    | Passed; homepage, two case studies, metadata assets, robots, and sitemap generated; contact endpoint remains dynamic |
 | `npm audit --json` | Zero known vulnerabilities across the installed dependency tree                                                      |
 
-The build warns that `metadataBase` falls back to localhost because the final domain has not been supplied. Set `NEXT_PUBLIC_SITE_URL` and rebuild before deploying publicly.
+The production domain is now supplied and configured locally: `https://tarun-3d-portfolio-mauve.vercel.app`. Set the same `NEXT_PUBLIC_SITE_URL` in Vercel and rebuild/redeploy so production metadata uses it.
 
 ## Automated browser checks
 
@@ -84,8 +84,8 @@ Production build, strict TypeScript, and lint passed. All seven production brows
 ## Missing assets and configuration
 
 - Actual resume PDF at `public/resume/Lakshmi_Tarun_Palivela_Resume.pdf`. Resume view/download delivery cannot be tested until the real file is supplied; the working email-request fallback is present.
-- Final deployed domain for absolute canonical URLs and sitemap entries.
-- Resend credentials and verified sender, plus Upstash Redis credentials for distributed rate limiting. The endpoint fails closed without delivery/rate-limit configuration and never shows false success. Direct email works independently.
+- The deployed domain is known; Vercel's `NEXT_PUBLIC_SITE_URL` still needs to be corrected and the deployment rebuilt.
+- Local MongoDB and Resend settings are configured and tested. Copy the server-side values from the updated `.env.example` into Vercel and redeploy. Use a verified production sender domain; the test sender is limited to the Resend account owner. Direct email remains available independently.
 - Verified project repository URLs; source buttons are omitted pending verification.
 
 ## Previous performance measurement
@@ -105,7 +105,39 @@ The final raw JSON/HTML reports are in ignored `.lighthouseci/`. No performance 
 
 ## Remaining verification limits
 
-No real contact message was sent, so live provider delivery and distributed rate-limit enforcement have not been integration-tested. Tests verify the unconfigured fallback and input protection. External demo/social URL values were checked against the brief; third-party uptime and application correctness were not audited. Project implementation narratives are based on the brief, not source-code inspection. No hosted portfolio deployment, cross-browser suite, physical-device test, or field performance measurement was performed.
+The MongoDB migration adds real database and contact-delivery verification, recorded below. External demo/social URL values were checked against the brief; third-party uptime and application correctness were not audited. Project implementation narratives are based on the brief, not source-code inspection. No hosted portfolio deployment, cross-browser suite, physical-device test, or field performance measurement was performed.
+
+## MongoDB contact migration
+
+Replaced the contact endpoint's HTTP-based limiter with the MongoDB Node.js driver. `lib/mongodb.ts` caches a small connection pool and index-setup promises across warm Vercel requests; failed initial connections are cleared for retry. `lib/contact-store.ts` handles hashed client identities, typed collection access, and atomic quota reservations. All MongoDB helpers are marked `server-only`; the route explicitly uses Node.js. Portfolio UI files and animations were not changed.
+
+The active database is **`portfolio`**, with **`contact_messages`** and **`rate_limits`**. The existing `portfolio.data` collection is untouched. Each fixed-window quota document has a unique `_id`; `findOneAndUpdate` plus `$inc` atomically admits three submissions in ten minutes, including across simultaneous requests. The TTL index on `expiresAt` has `expireAfterSeconds: 0`. Window-specific IDs make enforcement independent of background TTL cleanup delays. Only HMAC client hashes are stored, not raw IP addresses.
+
+Messages are persisted before the Resend call and carry `pending`, `sent`, `failed`, or `unknown` status. `sent` records provider acceptance and the provider's ID. Storage/rate-limit failures fail closed; email failures never produce a success confirmation. If a post-send audit update fails, the original stored record can remain pending and a sanitized server log records the issue. There is no automatic resend process.
+
+### Database connectivity and collections
+
+`npm run check:contact-db -- --test-rate-limit` passed against the configured Atlas cluster: ping succeeded, both collection indexes were verified, the TTL index was confirmed, and exactly **3 of 12 simultaneous live reservations** were permitted. The isolated probe deleted only its own test record afterward. The local URI was converted to an equivalent TLS seed-list form after the system resolver refused Atlas SRV queries (`ECONNREFUSED`); system DNS was not changed.
+
+### Contact submissions, email, and spam protection
+
+`npm run test:contact-live` passed against `portfolio`: HTTP **200**, message stored, status **sent**, and Resend accepted the email. The recipient also confirmed inbox arrival of the migration's earlier labeled test email. Failed preliminary DNS attempts did not send email. Actual user messages and the existing `data` collection were not used for test fixtures.
+
+`npm run test:contact` passed **17 tests** using a real temporary MongoDB engine and mocked email transport. Coverage includes exactly 3 accepted out of 40 concurrent reservations, concurrent API submissions, fixed-window rollover, distinct client identities, automatic TTL deletion, connection reuse/recovery, persistence after reconnect, honeypot/validation/origin/body-limit protection, forged proxy headers, missing configuration, provider rejection, unconfirmed delivery, and fail-closed storage. Production builds do not download the test database executable; the core test-server dependency downloads it only when tests need it.
+
+### Project checks
+
+- ESLint: passed.
+- Strict TypeScript: passed.
+- Production build: passed.
+- Security audit: **0 known vulnerabilities**.
+- Browser suite: **7 passed in 31.1 seconds**, including existing layouts, navigation, both-theme accessibility scans, and contact error/success UI with mocked responses. Browser tests never send live email.
+- Local environment file remains ignored by Git; credentials are not included in source or reports.
+- A scan found zero credential-value matches in source files or browser bundles, and no legacy limiter environment variables remain in `.env.local`.
+
+### Remaining configuration
+
+Local Atlas and Resend settings are populated. Before deploying, add `MONGODB_URI`, `MONGODB_DB_NAME=portfolio`, the same `CONTACT_RATE_LIMIT_SECRET`, and the existing Resend settings to Vercel; use the final HTTPS `NEXT_PUBLIC_SITE_URL` and redeploy. Confirm Atlas network access permits the deployment's outbound connections, and use a verified production sender domain for unrestricted Resend sending. The test sender only delivers to the Resend account owner. No Vercel deployment or hosted end-to-end check was performed in this migration.
 
 ## GitHub and deployment
 

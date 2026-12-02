@@ -66,11 +66,35 @@ test("theme switching persists and contact validation is honest", async ({
   await page
     .getByLabel("Message", { exact: true })
     .fill("I would like to discuss a full-stack development opportunity.");
+  // Browser checks must not send real email or depend on local secret values.
+  await page.route("**/api/contact", (route) =>
+    route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: JSON.stringify({
+        error:
+          "Contact form is temporarily unavailable. Please use the email link.",
+      }),
+    }),
+  );
   await page.getByRole("button", { name: "Send Message" }).click();
   await expect(page.getByRole("status")).toContainText(
-    "Email delivery is not configured",
+    "Contact form is temporarily unavailable",
   );
   await expect(page.getByRole("status")).not.toContainText("was sent");
+  await page.unroute("**/api/contact");
+  await page.route("**/api/contact", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ success: true }),
+    }),
+  );
+  await page.getByRole("button", { name: "Send Message" }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "Your message was sent.",
+  );
+  await expect(page.getByLabel("Full name")).toHaveValue("");
   await expect(page.getByText("Resume PDF is being added.")).toBeVisible();
 });
 test("server rejects malformed input and cross-origin submissions", async ({
