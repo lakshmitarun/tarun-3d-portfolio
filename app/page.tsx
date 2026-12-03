@@ -23,7 +23,7 @@ import {
   profile,
   projects,
   skills,
-  hasResume,
+  resumeFilename,
   resumePath,
   siteUrl,
 } from "@/lib/data";
@@ -120,10 +120,7 @@ export default function Home() {
                 </a>
               </Button>
               <Button asChild variant="outline">
-                <a
-                  href={hasResume ? resumePath : "#resume"}
-                  download={hasResume ? true : undefined}
-                >
+                <a href={resumePath} download={resumeFilename}>
                   <Download size={16} /> Download Resume
                 </a>
               </Button>
@@ -444,30 +441,20 @@ export default function Home() {
             <span className="eyebrow">THE COMPLETE PICTURE</span>
             <h2>My journey, on paper.</h2>
             <p>
-              {hasResume
-                ? "Explore my background, technical skills, and project experience."
-                : "Resume PDF is being added. Please email me for a copy."}
+              Explore my background, technical skills, and project experience.
             </p>
           </div>
           <div className="resume-actions">
-            {hasResume ? (
-              <>
-                <Button asChild>
-                  <a href={resumePath} download>
-                    <Download size={16} /> Download Resume
-                  </a>
-                </Button>
-                <a href={resumePath} target="_blank" rel="noopener noreferrer">
-                  View Resume <ExternalLink size={14} />
-                </a>
-              </>
-            ) : (
-              <Button asChild variant="outline">
-                <a href={`mailto:${profile.email}?subject=Resume%20request`}>
-                  Request Resume <Mail size={16} />
-                </a>
-              </Button>
-            )}
+            <Button asChild variant="outline">
+              <a href={resumePath} target="_blank" rel="noopener noreferrer">
+                <ExternalLink size={16} /> View Resume
+              </a>
+            </Button>
+            <Button asChild>
+              <a href={resumePath} download={resumeFilename}>
+                <Download size={16} /> Download Resume
+              </a>
+            </Button>
           </div>
         </Reveal>
       </section>

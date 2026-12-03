@@ -440,6 +440,14 @@ svg {
   position: relative;
   padding: 10px 0;
 }
+.nav-links .nav-resume-menu {
+  display: none;
+}
+@media (max-width: 900px) {
+  .nav-links .nav-resume-menu {
+    display: block;
+  }
+}
 .nav-links a:hover,
 .nav-links a[aria-current] {
   color: var(--text);
@@ -1527,12 +1535,14 @@ svg {
   flex-direction: column;
   flex-shrink: 0;
 }
-.resume-actions > a:not(.button) {
-  font-size: 11px;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--muted);
+.resume-actions .button {
+  width: 100%;
+  min-height: 46px;
+}
+@media (max-width: 767px) {
+  .resume-actions {
+    width: 100%;
+  }
 }
 .contact-grid {
   display: grid;

@@ -8,7 +8,7 @@ Live portfolio: [tarun-3d-portfolio-mauve.vercel.app](https://tarun-3d-portfolio
 
 The current visual direction is inspired by [sanidhyy/space-portfolio](https://github.com/sanidhyy/space-portfolio): a star field, purple halo lighting, and prominent technology logo rows. The implementation preserves Tarun's content, theme toggle, original workstation, and accessible static skills. Technology SVGs are sourced from [Simple Icons](https://github.com/simple-icons/simple-icons) with the CC0 license included in `public/icons/LICENSE.md`.
 
-- About, categorized skills, one K-Hub experience entry, featured projects, education, resume, contact, and footer.
+- About, categorized skills, one K-Hub experience entry, featured projects, education, direct resume viewing/downloading, contact, and footer.
 - TravelSensei and Junior Developer Task Tracker case studies, statically rendered with project-specific metadata.
 - StudyMate AI is configured with `published: false`; its public route returns 404.
 - Procedural React Three Fiber laptop, pointer movement, orbital rings, lighting, shadows, bounded DPR, offscreen pausing, dynamic loading, and a CSS fallback for mobile, reduced motion, unsupported WebGL, and low-core devices.
@@ -50,9 +50,9 @@ Playwright uses the production server. Build first. Tests cover navigation, them
 
 ## Configuration and missing assets
 
-The supplied project screenshots and portrait are integrated under `public/images/`. The resume PDF and verified project source URLs are still needed. Set `NEXT_PUBLIC_SITE_URL=https://tarun-3d-portfolio-mauve.vercel.app` in Vercel and redeploy so SEO metadata uses the deployed URL.
+The supplied project screenshots and portrait are integrated under `public/images/`, and the supplied resume is installed under `public/resume/`. Verified project source URLs are still needed. Set `NEXT_PUBLIC_SITE_URL` to the production origin in Vercel and redeploy so SEO metadata uses the deployed URL.
 
-1. Place the real resume at `public/resume/Lakshmi_Tarun_Palivela_Resume.pdf`, then rebuild. View/download controls enable automatically when it exists. Until then, the resume section honestly offers an email request. No replacement PDF is generated.
+1. The real resume is at `public/resume/Lakshmi_Tarun_Palivela_Resume.pdf`. Its Portfolio hyperlink points to `https://tarun-3d-portfolio-xi.vercel.app/`. The Resume navigation link scrolls to the section; **View Resume** opens a new tab and **Download Resume** downloads the PDF as `Lakshmi_Tarun_Palivela_Resume.pdf`. No email or request is required. To update the document later, replace this file and rebuild; the prebuild check fails if the PDF is missing or incomplete.
 2. Project screenshots are configured in `lib/data.ts` and rendered with `next/image`, explicit dimensions, responsive sizes, descriptive alt text, and full-size image links. The About portrait uses the supplied original photograph. To update these assets, replace the files in `public/images/` and update their dimensions if needed.
 3. Edit personal settings, availability, public phone visibility, skills, and project content in `lib/data.ts`. Add repository buttons only after verifying their URLs.
 4. Set `NEXT_PUBLIC_SITE_URL` to the final HTTPS portfolio origin and rebuild. Without it, absolute canonical URLs and sitemap entries are deliberately omitted rather than guessing a domain.
@@ -132,7 +132,7 @@ Do not force push. If remote history exists, use a fresh clone or reconcile inte
 
 ## Vercel deployment
 
-1. Supply the real resume PDF and final domain, and configure email delivery if needed.
+1. Verify the supplied resume PDF and final domain, and configure contact email delivery if needed.
 2. Run lint, TypeScript, production build, browser tests, and the dependency audit.
 3. After reviewing changes, commit and push to the configured GitHub repository.
 4. In Vercel, import `lakshmitarun/tarun-3d-portfolio`, select **Next.js**, use the repository root, `npm run build`, and the default output directory.

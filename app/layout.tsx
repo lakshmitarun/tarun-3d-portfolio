@@ -5,7 +5,7 @@ import { Providers } from "@/components/providers";
 import { Navigation } from "@/components/navigation";
 import { Progress } from "@/components/effects";
 import { SpaceBackdrop } from "@/components/space-backdrop";
-import { hasResume, siteUrl } from "@/lib/data";
+import { siteUrl } from "@/lib/data";
 import "./globals.css";
 const inter = Inter({
   subsets: ["latin"],
@@ -61,7 +61,7 @@ export default function RootLayout({
             Skip to content
           </a>
           <Progress />
-          <Navigation resume={hasResume} />
+          <Navigation />
           {children}
           <footer>
             <div className="container footer-top">

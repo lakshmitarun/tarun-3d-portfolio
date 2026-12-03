@@ -1,5 +1,3 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
 export const profile = {
   name: "Lakshmi Tarun Palivela",
   email: "lakshmitaruntarun@gmail.com",
@@ -10,10 +8,8 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/lakshmi-tarun-palivela-010582292",
   leetcode: "https://leetcode.com/u/P_lakshmi_tarun/",
 };
-export const resumePath = "/resume/Lakshmi_Tarun_Palivela_Resume.pdf";
-export const hasResume = existsSync(
-  path.join(process.cwd(), "public", resumePath),
-);
+export const resumeFilename = "Lakshmi_Tarun_Palivela_Resume.pdf";
+export const resumePath = `/resume/${resumeFilename}`;
 export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
 export const skills: Record<string, string[]> = {
   Languages: ["JavaScript", "TypeScript", "Python"],

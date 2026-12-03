@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
-import { Moon, Sun, Menu, X, Download } from "lucide-react";
+import { Moon, Sun, Menu, X, FileText } from "lucide-react";
 const items = [
   "Home",
   "About",
@@ -10,9 +10,10 @@ const items = [
   "Experience",
   "Projects",
   "Education",
+  "Resume",
   "Contact",
 ];
-export function Navigation({ resume }: { resume: boolean }) {
+export function Navigation() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("home");
   const { resolvedTheme, setTheme } = useTheme();
@@ -60,6 +61,7 @@ export function Navigation({ resume }: { resume: boolean }) {
           {items.map((n) => (
             <Link
               key={n}
+              className={n === "Resume" ? "nav-resume-menu" : undefined}
               href={`/#${n.toLowerCase()}`}
               aria-current={active === n.toLowerCase() ? "location" : undefined}
               onClick={() => setOpen(false)}
@@ -79,15 +81,14 @@ export function Navigation({ resume }: { resume: boolean }) {
             <Sun className="sun" size={18} />
             <Moon className="moon" size={18} />
           </button>
-          <a
+          <Link
             className="nav-resume"
-            href={
-              resume ? "/resume/Lakshmi_Tarun_Palivela_Resume.pdf" : "/#resume"
-            }
-            download={resume ? true : undefined}
+            href="/#resume"
+            onClick={() => setOpen(false)}
+            aria-current={active === "resume" ? "location" : undefined}
           >
-            <Download size={15} /> Resume
-          </a>
+            <FileText size={15} /> Resume
+          </Link>
           <button
             id="menu-toggle"
             className="icon-button mobile-toggle"

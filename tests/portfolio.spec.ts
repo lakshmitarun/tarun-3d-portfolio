@@ -95,7 +95,11 @@ test("theme switching persists and contact validation is honest", async ({
     "Your message was sent.",
   );
   await expect(page.getByLabel("Full name")).toHaveValue("");
-  await expect(page.getByText("Resume PDF is being added.")).toBeVisible();
+  await expect(
+    page
+      .locator("#resume")
+      .getByRole("link", { name: "View Resume", exact: true }),
+  ).toBeVisible();
 });
 test("server rejects malformed input and cross-origin submissions", async ({
   request,
@@ -207,7 +211,7 @@ test("desktop WebGL scene or fallback and external destinations", async ({
   await expect(
     page.getByRole("link", { name: "GitHub", exact: true }).first(),
   ).toHaveAttribute("href", "https://github.com/lakshmitarun");
-  await expect(page.locator("a[download]")).toHaveCount(0);
+  await expect(page.locator("a[download]")).toHaveCount(2);
   for (const url of [
     "/icon.svg",
     "/opengraph-image",

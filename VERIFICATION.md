@@ -83,7 +83,7 @@ Production build, strict TypeScript, and lint passed. All seven production brows
 
 ## Missing assets and configuration
 
-- Actual resume PDF at `public/resume/Lakshmi_Tarun_Palivela_Resume.pdf`. Resume view/download delivery cannot be tested until the real file is supplied; the working email-request fallback is present.
+- Resume PDF supplied and direct viewing/downloading verified on December 3, 2026; see the resume update below.
 - The deployed domain is known; Vercel's `NEXT_PUBLIC_SITE_URL` still needs to be corrected and the deployment rebuilt.
 - Local MongoDB and Resend settings are configured and tested. Copy the server-side values from the updated `.env.example` into Vercel and redeploy. Use a verified production sender domain; the test sender is limited to the Resend account owner. Direct email remains available independently.
 - Verified project repository URLs; source buttons are omitted pending verification.
@@ -143,4 +143,17 @@ Local Atlas and Resend settings are populated. Before deploying, add `MONGODB_UR
 
 Git is initialized on `main` with origin `https://github.com/lakshmitarun/tarun-3d-portfolio.git`. For the user's requested push, remote history was fetched and inspected. Its initial README commit (`dbefe6e`) is preserved as the parent of the portfolio implementation. No force push or deployment is authorized or performed as part of that push.
 
-Run locally with `npm ci` and `npm run dev`. Full setup, environment variables, GitHub commit/push commands, and step-by-step Vercel instructions are in `README.md`. Supply the missing assets and credentials, set the real domain, rerun checks, and verify the actual deployment before calling the portfolio production-ready.
+Run locally with `npm ci` and `npm run dev`. Full setup, environment variables, GitHub commit/push commands, and step-by-step Vercel instructions are in `README.md`. Configure the deployment's environment and final domain, then verify the actual deployment before calling the portfolio production-ready.
+
+## Direct resume access — December 3, 2026
+
+Installed the user-supplied PDF at `public/resume/Lakshmi_Tarun_Palivela_Resume.pdf`, preserving its original bytes. Inspected its rendered page and verified that its Portfolio hyperlink targets `https://tarun-3d-portfolio-xi.vercel.app/`. Removed the conditional request-by-email fallback and its unused styles and filesystem flag. No dedicated resume request endpoint, form, or modal existed. The Resume navigation now scrolls to the section, including in compact navigation; View Resume opens the PDF in a new tab and Download Resume downloads it with the requested filename. The existing hero download remains available. Builds now fail if the required PDF is missing or has an incomplete PDF signature.
+
+- ESLint: passed.
+- TypeScript (`npm run typecheck`): passed.
+- Production build: passed, including the PDF asset check.
+- Playwright: **11 passed in 1.3 minutes** against the local production server, including the seven existing portfolio tests and four dedicated resume tests.
+- Direct resume tests passed at **1440, 768, 390, and 320px** in Chromium. Each verified section navigation, absence of the request flow, a real PDF popup, HTTP 200 with PDF content type, a completed download with the expected filename, and matching SHA-256 hashes for the served and downloaded files. Phone buttons meet the 44px height check; there is no horizontal overflow.
+- Existing light/dark accessibility scans and responsive checks passed. Resume interactions made **zero contact API requests**. MongoDB/Resend implementation files and database records were not changed; no live contact emails were sent for this update.
+
+Browser checks used simulated viewport sizes, not physical phones or Safari. This update has not been deployed or tested on the hosted site.
